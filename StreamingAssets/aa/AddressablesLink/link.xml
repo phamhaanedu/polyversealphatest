@@ -14,6 +14,8 @@
     <type fullname="PolyVerse.CampusMap.CampusClassroomCalloutOverlay" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusClassroomCrowdConfigSO" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusClassroomCrowdDirector" preserve="all" />
+    <type fullname="PolyVerse.CampusMap.CampusClassroomQuizCatalogSO" preserve="all" />
+    <type fullname="PolyVerse.CampusMap.CampusClassroomQuizCourseSO" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusCodeNpcActor" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusCourtyardBubbleOverlay" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusCourtyardCrowdDirector" preserve="all" />
@@ -77,6 +79,7 @@
     <type fullname="PolyVerse.CampusMap.CampusNpc02CorridorNode" preserve="nothing" serialized="true" />
     <type fullname="PolyVerse.CampusMap.CampusPointOfInterestBinding" preserve="nothing" serialized="true" />
     <type fullname="PolyVerse.CampusMap.CampusPooledStarterVariantBinding" preserve="nothing" serialized="true" />
+    <type fullname="PolyVerse.CampusMap.CampusQuizQuestionEntry" preserve="nothing" serialized="true" />
     <type fullname="PolyVerse.CampusMap.CampusSocialHuddleHub" preserve="nothing" serialized="true" />
     <type fullname="PolyVerse.CampusMap.CampusVendorRoamWaypoint" preserve="nothing" serialized="true" />
     <type fullname="PolyVerse.CampusMap.CampusVovinamDojoConfig" preserve="nothing" serialized="true" />
