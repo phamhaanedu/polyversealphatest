@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>PolyverseGame</title>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container">
+      <div id="unity-fullscreen-container">
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+        <div id="unity-loading-container">
+          <div id="unity-loading-card">
+            <img id="unity-loading-logo" src="TemplateData/fpt-polytechnic-logo.png" alt="FPT Polytechnic" draggable="false">
+            <div id="unity-loading-title">PolyverseGame</div>
+            <div id="unity-progress-bar-empty">
+              <div id="unity-progress-bar-full"></div>
+            </div>
+            <div id="unity-loading-percent">Đang tải dữ liệu... 0%</div>
+          </div>
+        </div>
+        <button id="unity-fullscreen-button" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">&#x26F6;</button>
+      </div>
+      <div id="unity-warning"></div>
+    </div>
+    <script>
+      (function () {
+        const canvas = document.querySelector("#unity-canvas");
+        const fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+        const loadingContainer = document.querySelector("#unity-loading-container");
+        const progressBarFull = document.querySelector("#unity-progress-bar-full");
+        const progressPercent = document.querySelector("#unity-loading-percent");
+        const fullscreenBtn = document.querySelector("#unity-fullscreen-button");
+
+        const ua = navigator.userAgent || "";
+        const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isMobile = isIOS || /Android|Mobile|Tablet/i.test(ua);
+
+        // Hide HTML5 fullscreen button on iPhone where WebKit blocks non-video requestFullscreen
+        if (isIOS && !document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
+          fullscreenBtn.style.display = "none";
+        }
+
+        function syncViewportSize() {
+          const vv = window.visualViewport;
+          const w = Math.round(vv ? vv.width : window.innerWidth);
+          const h = Math.round(vv ? vv.height : window.innerHeight);
+          fullscreenContainer.style.width = w + "px";
+          fullscreenContainer.style.height = h + "px";
+        }
+
+        syncViewportSize();
+        window.addEventListener("resize", syncViewportSize);
+        window.addEventListener("orientationchange", syncViewportSize);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", syncViewportSize);
+        }
+
+        function unityShowBanner(msg, type) {
+          const warningBanner = document.querySelector("#unity-warning");
+          function updateBannerVisibility() {
+            warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+          }
+          const div = document.createElement("div");
+          div.textContent = msg;
+          warningBanner.appendChild(div);
+          if (type === "error") {
+            div.style.cssText = "background:#d63031;color:#fff;padding:8px 12px;border-radius:8px;margin-bottom:6px;";
+          } else {
+            if (type === "warning") {
+              div.style.cssText = "background:#f6b93b;color:#1a1d36;padding:8px 12px;border-radius:8px;margin-bottom:6px;";
+            }
+            setTimeout(function () {
+              if (div.parentNode === warningBanner) {
+                warningBanner.removeChild(div);
+                updateBannerVisibility();
+              }
+            }, 5000);
+          }
+          updateBannerVisibility();
+        }
+
+        function tryRecoverStaleIndexedDbAndReload(errText) {
+          const recoveryKey = "pv_webgl_idb_recovered_v1";
+          try {
+            if (sessionStorage.getItem(recoveryKey) === "1") {
+              return false;
+            }
+            if (!/RangeError|Maximum call stack|QuotaExceeded|corrupt|memory|RuntimeError/i.test(errText)) {
+              return false;
+            }
+            sessionStorage.setItem(recoveryKey, "1");
+          } catch (_) {
+            return false;
+          }
+
+          progressPercent.textContent = "Đang làm mới bộ nhớ đệm trình duyệt...";
+          if (window.indexedDB && typeof window.indexedDB.deleteDatabase === "function") {
+            try {
+              const req = window.indexedDB.deleteDatabase("UnityCache");
+              let reloaded = false;
+              const finishReload = function () {
+                if (reloaded) return;
+                reloaded = true;
+                const url = new URL(window.location.href);
+                url.searchParams.set("v", String(Date.now()));
+                window.location.replace(url.toString());
+              };
+              req.onsuccess = finishReload;
+              req.onerror = finishReload;
+              req.onblocked = finishReload;
+              setTimeout(finishReload, 1200);
+              return true;
+            } catch (_) {
+              // Fall through to standard banner
+            }
+          }
+          return false;
+        }
+
+        const buildUrl = "Build";
+        const loaderUrl = buildUrl + "/ceffc7d92cc5c01bca211475d5b75dc8.loader.js";
+        const rawDpr = window.devicePixelRatio || 1;
+        const cappedDpr = Math.min(rawDpr, isMobile ? 1.5 : 2.0);
+
+        const config = {
+          arguments: [],
+          dataUrl: buildUrl + "/4f908fad896643ba5704b089068a46ca.data",
+          frameworkUrl: buildUrl + "/4ac2b55242aea8bd7318b48e15e87f42.framework.js",
+          codeUrl: buildUrl + "/4131425e9ce704920551fe7240bb2f9a.wasm",
+          streamingAssetsUrl: "StreamingAssets",
+          fullscreenElementID: "unity-fullscreen-container",
+          companyName: "SirCarol",
+          productName: "PolyverseGame",
+          productVersion: "0.2.7",
+          showBanner: unityShowBanner,
+          matchWebGLToCanvasSize: true,
+          devicePixelRatio: cappedDpr
+        };
+
+        loadingContainer.style.display = "flex";
+
+        const script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (progress) {
+            const pct = Math.min(100, Math.round(progress * 100));
+            progressBarFull.style.width = pct + "%";
+            if (progress < 0.89) {
+              progressPercent.textContent = "Đang tải dữ liệu... " + pct + "%";
+            } else {
+              progressPercent.textContent = "Đang khởi tạo thế giới 3D... " + pct + "%";
+            }
+            if (progress >= 1) {
+              loadingContainer.style.display = "none";
+            }
+          }).then(function (unityInstance) {
+            loadingContainer.style.display = "none";
+            try {
+              sessionStorage.removeItem("pv_webgl_idb_recovered_v1");
+            } catch (_) {}
+            fullscreenBtn.onclick = function () {
+              if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                  document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                  document.webkitExitFullscreen();
+                }
+              } else {
+                unityInstance.SetFullscreen(1);
+              }
+            };
+          }).catch(function (message) {
+            const errStr = String(message || "");
+            if (!tryRecoverStaleIndexedDbAndReload(errStr)) {
+              unityShowBanner(errStr, "error");
+            }
+          });
+        };
+        script.onerror = function () {
+          unityShowBanner("Không thể tải trình khởi chạy WebGL (" + loaderUrl + "). Vui lòng tải lại trang.", "error");
+        };
+        document.body.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>
