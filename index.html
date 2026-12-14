@@ -137,61 +137,61 @@
         arguments: [],
         dataUrl: buildUrl + "/b084b2e01c22e860e7804210d5fb4c78.data",
         frameworkUrl: buildUrl + "/4ac2b55242aea8bd7318b48e15e87f42.framework.js",
-          codeUrl: buildUrl + "/e094de189d32d254eeb2461c6474ba36.wasm",
-          streamingAssetsUrl: "StreamingAssets",
+        codeUrl: buildUrl + "/e094de189d32d254eeb2461c6474ba36.wasm",
+        streamingAssetsUrl: "StreamingAssets",
         fullscreenElementID: "unity-fullscreen-container",
         companyName: "SirCarol",
-    productName: { { { JSON.stringify(PRODUCT_NAME) } } },
-    productVersion: { { { JSON.stringify(PRODUCT_VERSION) } } },
-    showBanner: unityShowBanner,
-      matchWebGLToCanvasSize: true,
+        productName: "PolyverseGame",
+        productVersion: "0.3.2",
+        showBanner: unityShowBanner,
+        matchWebGLToCanvasSize: true,
         devicePixelRatio: cappedDpr
-        };
+      };
 
-    loadingContainer.style.display = "flex";
+      loadingContainer.style.display = "flex";
 
-    const script = document.createElement("script");
-    script.src = loaderUrl;
-    script.onload = function () {
-      createUnityInstance(canvas, config, function (progress) {
-        const pct = Math.min(100, Math.round(progress * 100));
-        progressBarFull.style.width = pct + "%";
-        if (progress < 0.89) {
-          progressPercent.textContent = "Đang tải dữ liệu... " + pct + "%";
-        } else {
-          progressPercent.textContent = "Đang khởi tạo thế giới 3D... " + pct + "%";
-        }
-        if (progress >= 1) {
-          loadingContainer.style.display = "none";
-        }
-      }).then(function (unityInstance) {
-        loadingContainer.style.display = "none";
-        try {
-          sessionStorage.removeItem("pv_webgl_idb_recovered_v1");
-        } catch (_) { }
-        fullscreenBtn.onclick = function () {
-          if (document.fullscreenElement || document.webkitFullscreenElement) {
-            if (document.exitFullscreen) {
-              document.exitFullscreen();
-            } else if (document.webkitExitFullscreen) {
-              document.webkitExitFullscreen();
-            }
+      const script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          const pct = Math.min(100, Math.round(progress * 100));
+          progressBarFull.style.width = pct + "%";
+          if (progress < 0.89) {
+            progressPercent.textContent = "Đang tải dữ liệu... " + pct + "%";
           } else {
-            unityInstance.SetFullscreen(1);
+            progressPercent.textContent = "Đang khởi tạo thế giới 3D... " + pct + "%";
           }
-        };
-      }).catch(function (message) {
-        const errStr = String(message || "");
-        if (!tryRecoverStaleIndexedDbAndReload(errStr)) {
-          unityShowBanner(errStr, "error");
-        }
-      });
-    };
-    script.onerror = function () {
-      unityShowBanner("Không thể tải trình khởi chạy WebGL (" + loaderUrl + "). Vui lòng tải lại trang.", "error");
-    };
-    document.body.appendChild(script);
-      }) ();
+          if (progress >= 1) {
+            loadingContainer.style.display = "none";
+          }
+        }).then(function (unityInstance) {
+          loadingContainer.style.display = "none";
+          try {
+            sessionStorage.removeItem("pv_webgl_idb_recovered_v1");
+          } catch (_) { }
+          fullscreenBtn.onclick = function () {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+              if (document.exitFullscreen) {
+                document.exitFullscreen();
+              } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+              }
+            } else {
+              unityInstance.SetFullscreen(1);
+            }
+          };
+        }).catch(function (message) {
+          const errStr = String(message || "");
+          if (!tryRecoverStaleIndexedDbAndReload(errStr)) {
+            unityShowBanner(errStr, "error");
+          }
+        });
+      };
+      script.onerror = function () {
+        unityShowBanner("Không thể tải trình khởi chạy WebGL (" + loaderUrl + "). Vui lòng tải lại trang.", "error");
+      };
+      document.body.appendChild(script);
+    })();
   </script>
 </body>
 
