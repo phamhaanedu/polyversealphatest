@@ -26,6 +26,7 @@
     <type fullname="PolyVerse.CampusMap.CampusGrandEventsHubController" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusGuardPostActor" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusHappyBeeVipOutfitController" preserve="all" />
+    <type fullname="PolyVerse.CampusMap.CampusHospitalityStagePropsRig" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusInteractiveDoor" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusIntroSequenceController" preserve="all" />
     <type fullname="PolyVerse.CampusMap.CampusKhanhVyMentorNpcActor" preserve="all" />
